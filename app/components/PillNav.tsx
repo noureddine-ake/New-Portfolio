@@ -14,6 +14,7 @@ export interface PillNavProps {
   items: PillNavItem[];
   activeHref?: string;
   className?: string;
+  style?: React.CSSProperties;
   onItemClick?: (href: string) => void;
   initialLoadAnimation?: boolean;
 }
@@ -30,6 +31,7 @@ export default function PillNav({
   items,
   activeHref,
   className = '',
+  style,
   onItemClick,
   initialLoadAnimation = true,
 }: PillNavProps) {
@@ -189,8 +191,8 @@ export default function PillNav({
 
   return (
     <div
-      className={`fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-auto md:w-auto ${className}`}
-      style={cssVars}
+      className={className || 'fixed top-5 left-1/2 -translate-x-1/2 z-[100]'}
+      style={{ ...cssVars, ...style }}
     >
       <nav className="flex items-center gap-2" aria-label="Primary navigation">
 
@@ -229,11 +231,11 @@ export default function PillNav({
             {items.map((item, i) => {
               const isActive = activeHref === item.href;
               const pillStyle: React.CSSProperties = {
-                background: PILL_COLOR,
+                background: isActive ? BASE_COLOR : PILL_COLOR,
                 color: isActive ? HOVER_TEXT_COLOR : PILL_TEXT_COLOR,
                 paddingLeft: 'var(--pill-pad-x)',
                 paddingRight: 'var(--pill-pad-x)',
-                opacity: isActive ? 0.75 : 1,
+                opacity: 1,
               };
 
               return (

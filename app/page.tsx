@@ -1,10 +1,8 @@
 'use client';
 import { useState } from 'react';
-import Image from 'next/image';
 import InfiniteMenu from './components/InfiniteMenu';
 import ContentSection from './components/ContentSection';
 import IntroScreen from './components/IntroScreen';
-import PillNav from './components/PillNav';
 
 const menuItems = [
   {
@@ -27,32 +25,9 @@ const menuItems = [
   },
 ];
 
-const navItems = [
-  { label: 'who i am', href: '#about' },
-  { label: 'my work', href: '#work' },
-  { label: 'open source', href: '#oss' },
-  { label: 'get in touch', href: '#contact' },
-];
-
-const logo = (
-  <Image
-    src="/logo.svg"
-    alt="NA"
-    width={22}
-    height={22}
-    priority
-  />
-);
-
 export default function Home() {
   const [introComplete, setIntroComplete] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeNav, setActiveNav] = useState<string | null>(null);
-
-  const handleNavClick = (href: string) => {
-    setActiveNav(href);
-    setActiveSection(href);
-  };
 
   return (
     <div style={{ width: '100vw', height: '100vh', background: '#000', overflow: 'hidden' }}>
@@ -65,15 +40,6 @@ export default function Home() {
           height: '100%',
         }}
       >
-        {introComplete && (
-          <PillNav
-            logo={logo}
-            items={navItems}
-            activeHref={activeNav ?? undefined}
-            onItemClick={handleNavClick}
-            initialLoadAnimation={true}
-          />
-        )}
         <InfiniteMenu
           items={menuItems}
           scale={1.0}
@@ -81,7 +47,7 @@ export default function Home() {
         />
         <ContentSection
           activeSection={activeSection}
-          onClose={() => { setActiveSection(null); setActiveNav(null); }}
+          onClose={() => setActiveSection(null)}
         />
       </div>
     </div>
