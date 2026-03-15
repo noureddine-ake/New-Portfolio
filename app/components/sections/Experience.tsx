@@ -22,105 +22,50 @@ const JOBS = [
 export default function Experience() {
   return (
     <div
-      style={{
-        width: '100%',
-        height: '100%',
-        background: '#162b20',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '5rem 3rem',
-        boxSizing: 'border-box',
-      }}
+      className="w-full h-full flex items-center justify-center px-12 py-20 box-border"
+      style={{ background: '#162b20' }}
     >
-      <div style={{ maxWidth: '640px', width: '100%' }}>
+      <div className="w-full max-w-xl">
         <h2
-          style={{
-            fontSize: '1.5rem',
-            fontWeight: 700,
-            color: '#7aad87',
-            margin: '0 0 2.5rem',
-            letterSpacing: '-0.01em',
-          }}
+          className="text-2xl font-bold mb-10 tracking-tight"
+          style={{ color: '#7aad87' }}
         >
           Experience
         </h2>
 
-        <div
-          style={{
-            position: 'relative',
-            paddingLeft: '1.75rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '2.5rem',
-          }}
-        >
+        <div className="relative pl-7 flex flex-col gap-10">
           <div
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: '6px',
-              bottom: '6px',
-              width: '2px',
-              background: 'rgba(122,173,135,0.25)',
-              borderRadius: '1px',
-            }}
+            className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-sm"
+            style={{ background: 'rgba(122,173,135,0.25)' }}
           />
 
           {JOBS.map(job => (
-            <div key={job.company} style={{ position: 'relative' }}>
+            <div key={job.company} className="relative">
               <span
-                style={{
-                  position: 'absolute',
-                  left: '-1.875rem',
-                  top: '5px',
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '9999px',
-                  background: '#7aad87',
-                  flexShrink: 0,
-                }}
+                className="absolute -left-[1.875rem] top-1.5 w-2 h-2 rounded-full shrink-0"
+                style={{ background: '#7aad87' }}
               />
               <p
-                style={{
-                  fontSize: '0.7rem',
-                  fontFamily: 'monospace',
-                  color: '#7aad87',
-                  opacity: 0.5,
-                  margin: '0 0 0.25rem',
-                  letterSpacing: '0.05em',
-                }}
+                className="text-[0.7rem] font-mono mb-1 tracking-widest"
+                style={{ color: '#7aad87', opacity: 0.5 }}
               >
                 {job.dates}
               </p>
               <h3
-                style={{
-                  fontSize: '1rem',
-                  fontWeight: 600,
-                  color: '#7aad87',
-                  margin: '0 0 0.2rem',
-                }}
+                className="text-base font-semibold mb-0.5"
+                style={{ color: '#7aad87' }}
               >
                 {job.role}
               </h3>
               <p
-                style={{
-                  fontSize: '0.875rem',
-                  color: '#7aad87',
-                  opacity: 0.7,
-                  margin: '0 0 0.6rem',
-                }}
+                className="text-sm mb-2.5"
+                style={{ color: '#7aad87', opacity: 0.7 }}
               >
                 {job.company}
               </p>
               <p
-                style={{
-                  fontSize: '0.875rem',
-                  color: '#7aad87',
-                  opacity: 0.65,
-                  lineHeight: 1.65,
-                  margin: 0,
-                }}
+                className="text-sm leading-relaxed"
+                style={{ color: '#7aad87', opacity: 0.65 }}
               >
                 {job.description}
               </p>

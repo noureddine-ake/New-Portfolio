@@ -32,61 +32,35 @@ function ProjectCard({ name, description, tags }: { name: string; description: s
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      className="rounded-2xl flex flex-col gap-3 p-6 cursor-default"
       style={{
-        borderRadius: '1rem',
         background: hovered ? 'rgba(144,184,153,0.12)' : 'rgba(144,184,153,0.07)',
         border: '1px solid rgba(144,184,153,0.15)',
-        padding: '1.5rem',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.75rem',
         transition: 'background 450ms cubic-bezier(0.45,0,0.55,1)',
-        cursor: 'default',
       }}
     >
       <h3
-        style={{
-          fontSize: '1rem',
-          fontWeight: 600,
-          color: '#90b899',
-          margin: 0,
-          letterSpacing: '0.02em',
-        }}
+        className="text-base font-semibold m-0 tracking-wide"
+        style={{ color: '#90b899' }}
       >
         {name}
       </h3>
       <p
-        style={{
-          fontSize: '0.875rem',
-          color: '#90b899',
-          opacity: 0.7,
-          lineHeight: 1.65,
-          margin: 0,
-          flexGrow: 1,
-        }}
+        className="text-sm leading-relaxed m-0 grow"
+        style={{ color: '#90b899', opacity: 0.7 }}
       >
         {description}
       </p>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.5rem',
-        }}
-      >
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1">
           {tags.map(tag => (
             <span
               key={tag}
+              className="text-[0.7rem] px-2.5 py-0.5 rounded-full tracking-wide"
               style={{
-                fontSize: '0.7rem',
-                padding: '3px 10px',
-                borderRadius: '9999px',
                 background: 'rgba(144,184,153,0.1)',
                 border: '1px solid rgba(144,184,153,0.2)',
                 color: '#90b899',
-                letterSpacing: '0.03em',
               }}
             >
               {tag}
@@ -94,13 +68,8 @@ function ProjectCard({ name, description, tags }: { name: string; description: s
           ))}
         </div>
         <span
-          style={{
-            fontSize: '0.8rem',
-            color: '#90b899',
-            opacity: 0.5,
-            whiteSpace: 'nowrap',
-            letterSpacing: '0.02em',
-          }}
+          className="text-[0.8rem] whitespace-nowrap tracking-wide"
+          style={{ color: '#90b899', opacity: 0.5 }}
         >
           View →
         </span>
@@ -112,36 +81,17 @@ function ProjectCard({ name, description, tags }: { name: string; description: s
 export default function Showcase() {
   return (
     <div
-      style={{
-        width: '100%',
-        height: '100%',
-        background: '#1e3328',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '5rem 3rem',
-        boxSizing: 'border-box',
-      }}
+      className="w-full h-full flex items-center justify-center px-12 py-20 box-border"
+      style={{ background: '#1e3328' }}
     >
-      <div style={{ maxWidth: '720px', width: '100%' }}>
+      <div className="w-full max-w-2xl">
         <h2
-          style={{
-            fontSize: '1.5rem',
-            fontWeight: 700,
-            color: '#90b899',
-            margin: '0 0 2rem',
-            letterSpacing: '-0.01em',
-          }}
+          className="text-2xl font-bold mb-8 tracking-tight"
+          style={{ color: '#90b899' }}
         >
           Selected Work
         </h2>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-            gap: '1.25rem',
-          }}
-        >
+        <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
           {PROJECTS.map(p => (
             <ProjectCard key={p.name} {...p} />
           ))}

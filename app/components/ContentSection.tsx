@@ -112,20 +112,14 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
 
       <div
         ref={panelRef}
+        className="absolute bottom-0 flex flex-col items-center overflow-hidden
+                   left-0 w-full rounded-none
+                   md:left-[5%] md:w-[90%] md:rounded-t-3xl"
         style={{
-          position: 'absolute',
-          bottom: 0,
-          left: '5%',
-          width: '90%',
           height: '100%',
-          borderRadius: '1.5rem 1.5rem 0 0',
-          overflow: 'hidden',
           border: '1px solid rgba(255,255,255,0.07)',
           borderBottom: 'none',
           boxShadow: '0 0 80px 0 rgba(0,0,0,0.6)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -134,20 +128,14 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
 
         <button
           onClick={handleClose}
+          className="absolute top-6 right-6 grid place-items-center rounded-full cursor-pointer"
           style={{
-            position: 'absolute',
-            top: '1.5rem',
-            right: '1.5rem',
             zIndex: 40,
             width: '2rem',
             height: '2rem',
-            display: 'grid',
-            placeItems: 'center',
-            borderRadius: '9999px',
             background: 'rgba(255,255,255,0.30)',
             border: '1px solid rgba(255,255,255,0.70)',
             color: 'rgba(255,255,255)',
-            cursor: 'pointer',
             lineHeight: 1,
             transition: 'all 450ms cubic-bezier(0.45,0,0.55,1)',
           }}
@@ -174,9 +162,8 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
 
         <div
           ref={scrollRef}
+          className="absolute inset-0"
           style={{
-            position: 'absolute',
-            inset: 0,
             overflowY: 'scroll',
             scrollBehavior: 'smooth',
             scrollbarWidth: 'none',
@@ -188,7 +175,7 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
               key={id}
               data-section={id}
               ref={el => { sectionRefs.current[id] = el; }}
-              style={{ width: '100%', height: '100%' }}
+              className="w-full h-full"
             >
               <Component />
             </div>

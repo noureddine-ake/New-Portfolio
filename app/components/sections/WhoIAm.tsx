@@ -6,51 +6,26 @@ export default function WhoIAm() {
 
   return (
     <div
-      style={{
-        width: '100%',
-        height: '100%',
-        background: '#1a2e1a',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '5rem 3rem',
-        boxSizing: 'border-box',
-      }}
+      className="w-full h-full flex items-center justify-center px-12 py-20 box-border"
+      style={{ background: '#1a2e1a' }}
     >
-      <div style={{ maxWidth: '640px', width: '100%' }}>
+      <div className="w-full max-w-xl">
         <h1
-          style={{
-            fontSize: '2.25rem',
-            fontWeight: 700,
-            color: '#a8c5a0',
-            margin: '0 0 0.25rem',
-            letterSpacing: '-0.01em',
-            lineHeight: 1.1,
-          }}
+          className="text-4xl font-bold leading-tight tracking-tight mb-1"
+          style={{ color: '#a8c5a0' }}
         >
           Noureddine Akebli
         </h1>
         <p
-          style={{
-            fontSize: '1rem',
-            color: '#a8c5a0',
-            opacity: 0.55,
-            margin: '0 0 2rem',
-            letterSpacing: '0.04em',
-          }}
+          className="text-base mb-8 tracking-widest"
+          style={{ color: '#a8c5a0', opacity: 0.55 }}
         >
           Full-Stack Engineer
         </p>
 
         <p
-          style={{
-            fontSize: '1rem',
-            color: '#a8c5a0',
-            opacity: 0.8,
-            lineHeight: 1.75,
-            maxWidth: '60ch',
-            margin: '0 0 2.5rem',
-          }}
+          className="text-base leading-relaxed mb-10 max-w-[60ch]"
+          style={{ color: '#a8c5a0', opacity: 0.8 }}
         >
           I build thoughtful digital products — from clean, performant frontends to
           reliable, well-structured backends. I care about the details: the feel of
@@ -58,18 +33,15 @@ export default function WhoIAm() {
           Currently open to new opportunities and interesting problems.
         </p>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div className="flex flex-wrap gap-2">
           {stack.map(tech => (
             <span
               key={tech}
+              className="text-xs px-3 py-1 rounded-full tracking-wide"
               style={{
-                fontSize: '0.75rem',
-                padding: '4px 12px',
-                borderRadius: '9999px',
                 background: 'rgba(168,197,160,0.12)',
                 border: '1px solid rgba(168,197,160,0.25)',
                 color: '#a8c5a0',
-                letterSpacing: '0.03em',
               }}
             >
               {tech}
