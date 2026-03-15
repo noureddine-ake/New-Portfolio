@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 
 interface ContentSectionProps {
   activeSection: string | null;
@@ -104,7 +105,7 @@ export default function ContentSection({ activeSection, onClose }: ContentSectio
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-2xl rounded-t-3xl bg-zinc-900 p-8 shadow-2xl sm:rounded-3xl">
+      <div className="relative z-10 w-full max-w-2xl rounded-t-3xl bg-zinc-900 p-6 shadow-2xl sm:rounded-3xl sm:p-8 max-h-[85vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute right-6 top-6 grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"

@@ -1011,7 +1011,8 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0, onSectio
               select-none
               absolute
               font-black
-              text-[4rem]
+              text-[2rem]
+              sm:text-[4rem]
               left-[1.6em]
               top-1/2
               transform
@@ -1033,7 +1034,8 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0, onSectio
               select-none
               absolute
               max-w-[10ch]
-              text-[1.5rem]
+              text-[1rem]
+              sm:text-[1.5rem]
               top-1/2
               right-[1%]
               text-white
