@@ -131,25 +131,23 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
           className="absolute top-6 right-6 grid place-items-center rounded-full cursor-pointer"
           style={{
             zIndex: 40,
-            width: '2rem',
-            height: '2rem',
+            width: '46px',
+            height: '46px',
             background: 'rgba(255,255,255,0.30)',
             border: '1px solid rgba(255,255,255,0.70)',
-            color: 'rgba(255,255,255)',
+            color: '#ffffff',
             lineHeight: 1,
             transition: 'all 450ms cubic-bezier(0.45,0,0.55,1)',
           }}
           onMouseEnter={e => {
             (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.12)';
-            (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.9)';
           }}
           onMouseLeave={e => {
-            (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.06)';
-            (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.5)';
+            (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.30)';
           }}
           aria-label="Close"
         >
-          <X size={14} strokeWidth={1.75} />
+          <X size={16} strokeWidth={1.75} />
         </button>
 
         <PillNav
@@ -157,7 +155,7 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
           activeHref={activeTab}
           onItemClick={handleTabClick}
           initialLoadAnimation={false}
-          className="relative z-40 mt-8"
+          className="absolute top-6 left-6 z-40 md:relative md:top-auto md:left-auto md:mt-8"
         />
 
         <div

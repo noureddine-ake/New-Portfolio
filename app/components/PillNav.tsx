@@ -295,24 +295,33 @@ export default function PillNav({
           style={{
             width: 'var(--nav-h)',
             height: 'var(--nav-h)',
-            background: BASE_COLOR,
+            background: 'rgba(255,255,255,0.30)',
+            border: '1px solid rgba(255,255,255,0.70)',
+            transition: 'all 450ms cubic-bezier(0.45,0,0.55,1)',
+          }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.12)';
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.30)';
           }}
         >
           <span
             className="hamburger-line rounded origin-center"
-            style={{ width: '16px', height: '1.5px', background: PILL_COLOR, display: 'block' }}
+            style={{ width: '16px', height: '1.5px', background: '#ffffff', display: 'block' }}
           />
           <span
             className="hamburger-line rounded origin-center"
-            style={{ width: '16px', height: '1.5px', background: PILL_COLOR, display: 'block' }}
+            style={{ width: '16px', height: '1.5px', background: '#ffffff', display: 'block' }}
           />
         </button>
       </nav>
 
       <div
         ref={mobileMenuRef}
-        className="md:hidden absolute top-[3.5rem] left-0 right-0 rounded-[22px] z-[99] overflow-hidden"
+        className="md:hidden absolute top-[3.5rem] left-0 rounded-[22px] z-[99] overflow-hidden"
         style={{
+          minWidth: '180px',
           background: BASE_COLOR,
           border: '1px solid rgba(255,255,255,0.08)',
           boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
