@@ -1,5 +1,7 @@
 'use client';
+import { useState } from 'react';
 import InfiniteMenu from './components/InfiniteMenu';
+import ContentSection from './components/ContentSection';
 
 const items = [
   {
@@ -23,9 +25,19 @@ const items = [
 ];
 
 export default function Home() {
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+
   return (
     <div style={{ width: '100vw', height: '100vh', background: '#000', overflow: 'hidden' }}>
-      <InfiniteMenu items={items} scale={1.0} />
+      <InfiniteMenu
+        items={items}
+        scale={1.0}
+        onSectionSelect={setActiveSection}
+      />
+      <ContentSection
+        activeSection={activeSection}
+        onClose={() => setActiveSection(null)}
+      />
     </div>
   );
 }
