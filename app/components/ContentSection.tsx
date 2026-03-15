@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { X } from 'lucide-react';
 import PillNav from './PillNav';
@@ -43,6 +43,7 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
     experience: null,
     contact: null,
   });
+  const [activeTab, setActiveTab] = useState<TabId>('intro');
 
   useEffect(() => {
     const backdrop = backdropRef.current;
@@ -53,6 +54,31 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
     gsap.set(backdrop, { opacity: 0 });
     gsap.to(backdrop, { opacity: 1, duration: 0.5, ease: 'power2.inOut' });
     gsap.to(panel, { y: '0%', duration: 0.9, ease: 'power2.inOut' });
+  }, []);
+
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root) return;
+
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('data-section') as TabId;
+            if (id) setActiveTab(id);
+          }
+        }
+      },
+      { root, rootMargin: '-40% 0px -60% 0px', threshold: 0 }
+    );
+
+    const refs = sectionRefs.current;
+    (Object.keys(refs) as TabId[]).forEach(id => {
+      const el = refs[id];
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   const handleClose = () => {
@@ -83,8 +109,7 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
         ref={backdropRef}
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
       />
-      <GradualBlur position="top" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} />
-      <GradualBlur position="bottom" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} />
+
       <div
         ref={panelRef}
         style={{
@@ -104,13 +129,16 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
         }}
         onClick={e => e.stopPropagation()}
       >
+        <GradualBlur position="top" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} />
+        <GradualBlur position="bottom" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} />
+
         <button
           onClick={handleClose}
           style={{
             position: 'absolute',
             top: '1.5rem',
             right: '1.5rem',
-            zIndex: 999,
+            zIndex: 40,
             width: '2rem',
             height: '2rem',
             display: 'grid',
@@ -138,10 +166,12 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
 
         <PillNav
           items={TAB_NAV_ITEMS}
+          activeHref={activeTab}
           onItemClick={handleTabClick}
           initialLoadAnimation={false}
-          className="relative z-999 mt-8"
+          className="relative z-40 mt-8"
         />
+
         <div
           ref={scrollRef}
           style={{
@@ -150,13 +180,13 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
             overflowY: 'scroll',
             scrollBehavior: 'smooth',
             scrollbarWidth: 'none',
-            zIndex: 0,
           }}
         >
           <style>{`div::-webkit-scrollbar { display: none; }`}</style>
           {SECTIONS.map(({ id, Component }) => (
             <div
               key={id}
+              data-section={id}
               ref={el => { sectionRefs.current[id] = el; }}
               style={{ width: '100%', height: '100%' }}
             >
