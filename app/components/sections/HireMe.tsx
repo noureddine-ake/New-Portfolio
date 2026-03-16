@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { gsap } from 'gsap';
 import { Mail, Linkedin, Github } from 'lucide-react';
 
 const LINKS = [
@@ -62,8 +63,19 @@ function InputField({
   );
 }
 
-export default function HireMe() {
+export default function HireMe({ entered = false }: { entered?: boolean }) {
   const [btnHovered, setBtnHovered] = useState(false);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const formColRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!entered) return;
+    gsap.set(leftRef.current, { x: -30, opacity: 0 });
+    gsap.set(formColRef.current, { x: 30, opacity: 0 });
+    const tl = gsap.timeline();
+    tl.to(leftRef.current, { x: 0, opacity: 1, duration: 1.0, ease: 'power2.inOut' })
+      .to(formColRef.current, { x: 0, opacity: 1, duration: 1.0, ease: 'power2.inOut' }, '-=0.7');
+  }, [entered]);
 
   return (
     <div
@@ -71,7 +83,7 @@ export default function HireMe() {
       style={{ background: '#0f2318' }}
     >
       <div className="w-full max-w-2xl flex flex-wrap gap-16 items-start">
-        <div className="flex-1 min-w-60">
+        <div ref={leftRef} className="flex-1 min-w-60">
           <h2
             className="text-2xl font-bold mb-2 tracking-tight"
             style={{ color: '#5c9e6e' }}
@@ -107,7 +119,7 @@ export default function HireMe() {
           </div>
         </div>
 
-        <div className="flex-1 min-w-[280px]">
+        <div ref={formColRef} className="flex-1 min-w-[280px]">
           <form
             onSubmit={e => e.preventDefault()}
             className="flex flex-col gap-4"
