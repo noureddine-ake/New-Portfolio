@@ -3,6 +3,7 @@ import { useState } from 'react';
 import InfiniteMenu from './components/InfiniteMenu';
 import ContentSection from './components/ContentSection';
 import IntroScreen from './components/IntroScreen';
+import FloatingCar from './components/FloatingCar';
 
 const menuItems = [
   {
@@ -28,6 +29,16 @@ const menuItems = [
 export default function Home() {
   const [introComplete, setIntroComplete] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [showcaseActive, setShowcaseActive] = useState(false);
+
+  const handleSlideChange = (index: number) => {
+    setShowcaseActive(index === 1);
+  };
+
+  const handleClose = () => {
+    setActiveSection(null);
+    setShowcaseActive(false);
+  };
 
   return (
     <div style={{ width: '100vw', height: '100vh', background: '#000', overflow: 'hidden' }}>
@@ -47,8 +58,10 @@ export default function Home() {
         />
         <ContentSection
           activeSection={activeSection}
-          onClose={() => setActiveSection(null)}
+          onClose={handleClose}
+          onSlideChange={handleSlideChange}
         />
+        <FloatingCar active={showcaseActive} />
       </div>
     </div>
   );

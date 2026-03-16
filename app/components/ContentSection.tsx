@@ -13,6 +13,7 @@ import HireMe from './sections/HireMe';
 interface ContentSectionProps {
   activeSection: string | null;
   onClose: () => void;
+  onSlideChange?: (index: number) => void;
 }
 
 const ABOUT_TABS = [
@@ -29,7 +30,7 @@ const SHOWCASE_SLIDE = 1;
 const SLIDE_DURATION = 0.9;
 const SLIDE_EASE = 'power2.inOut';
 
-function AboutPopup({ onClose }: { onClose: () => void }) {
+function AboutPopup({ onClose, onSlideChange }: { onClose: () => void; onSlideChange?: (index: number) => void }) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -54,6 +55,7 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
     if (!container) return;
     const clamped = Math.max(0, Math.min(TAB_IDS.length - 1, index));
     currentSlide.current = clamped;
+    onSlideChange?.(clamped);
     const target = sectionRefs.current[TAB_IDS[clamped]]?.offsetTop ?? 0;
     slideTween.current?.kill();
     transitioning.current = true;
@@ -76,7 +78,12 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
     gsap.set(panel, { y: '100%' });
     gsap.set(backdrop, { opacity: 0 });
     gsap.to(backdrop, { opacity: 1, duration: 0.5, ease: 'power2.inOut' });
-    gsap.to(panel, { y: '0%', duration: 0.9, ease: 'power2.inOut' });
+    gsap.to(panel, {
+      y: '0%',
+      duration: 0.9,
+      ease: 'power2.inOut',
+      onComplete: () => { onSlideChange?.(0); },
+    });
   }, []);
 
   useEffect(() => {
@@ -275,8 +282,8 @@ function AboutPopup({ onClose }: { onClose: () => void }) {
   );
 }
 
-export default function ContentSection({ activeSection, onClose }: ContentSectionProps) {
+export default function ContentSection({ activeSection, onClose, onSlideChange }: ContentSectionProps) {
   if (!activeSection) return null;
-  if (activeSection === '#about') return <AboutPopup onClose={onClose} />;
+  if (activeSection === '#about') return <AboutPopup onClose={onClose} onSlideChange={onSlideChange} />;
   return null;
 }
