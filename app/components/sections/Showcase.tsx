@@ -1,102 +1,407 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useEffect, useState, useCallback, useImperativeHandle, forwardRef } from 'react';
+import { gsap } from 'gsap';
+
+export interface ShowcaseHandle {
+  goTo: (next: number) => boolean;
+  getActive: () => number;
+  getTotal: () => number;
+  runFirstEnter: () => void;
+}
 
 const PROJECTS = [
   {
+    index: '01',
     name: 'Project Alpha',
-    description: 'A real-time collaboration tool built for distributed teams who need speed and clarity.',
-    tags: ['Next.js', 'WebSockets'],
+    year: '2024',
+    description: 'A real-time collaboration tool built for distributed teams who need speed and clarity. Designed around low-latency sync and an intentionally minimal interface.',
+    tags: ['Next.js', 'WebSockets', 'PostgreSQL'],
+    link: '#',
   },
   {
+    index: '02',
     name: 'Project Beta',
-    description: 'An open-source CLI that automates deployment pipelines across cloud providers.',
-    tags: ['Node.js', 'Docker'],
+    year: '2024',
+    description: 'An open-source CLI that automates deployment pipelines across cloud providers. Handles multi-environment configs and rollback strategies out of the box.',
+    tags: ['Node.js', 'Docker', 'AWS'],
+    link: '#',
   },
   {
+    index: '03',
     name: 'Project Gamma',
-    description: 'A data visualization dashboard for monitoring system health at a glance.',
-    tags: ['React', 'PostgreSQL'],
+    year: '2023',
+    description: 'A data visualization dashboard for monitoring system health at a glance. Built with real-time ingestion and composable chart primitives.',
+    tags: ['React', 'PostgreSQL', 'WebSockets'],
+    link: '#',
   },
   {
+    index: '04',
     name: 'Project Delta',
-    description: 'A lightweight CMS tailored for technical writers who prefer markdown.',
-    tags: ['TypeScript', 'AWS'],
+    year: '2023',
+    description: 'A lightweight CMS tailored for technical writers who prefer markdown. Supports live preview, custom block types, and a minimal editing surface.',
+    tags: ['TypeScript', 'AWS', 'Next.js'],
+    link: '#',
   },
 ];
 
-function ProjectCard({ name, description, tags }: { name: string; description: string; tags: string[] }) {
-  const [hovered, setHovered] = useState(false);
+const EASE = 'power2.inOut';
+const EXIT_DUR = 0.55;
+const ENTER_DUR = 0.9;
 
+function splitLetters(text: string): React.ReactElement[] {
+  return text.split('').map((char, i) => (
+    <span
+      key={i}
+      style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom', lineHeight: 'inherit' }}
+    >
+      <span
+        className="letter-inner"
+        style={{ display: 'inline-block', willChange: 'transform' }}
+      >
+        {char === ' ' ? '\u00A0' : char}
+      </span>
+    </span>
+  ));
+}
+
+function SplitTitle({ text, animRef }: { text: string; animRef: React.RefObject<HTMLHeadingElement | null> }) {
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="rounded-2xl flex flex-col gap-3 p-6 cursor-default"
+    <h2
+      ref={animRef}
+      className="font-black uppercase m-0 mb-5 leading-none"
       style={{
-        background: hovered ? 'rgba(144,184,153,0.12)' : 'rgba(144,184,153,0.07)',
-        border: '1px solid rgba(144,184,153,0.15)',
-        transition: 'background 450ms cubic-bezier(0.45,0,0.55,1)',
+        fontSize: 'clamp(2rem, 5vw, 3.8rem)',
+        letterSpacing: '-0.03em',
+        color: '#ffffff',
       }}
     >
-      <h3
-        className="text-base font-semibold m-0 tracking-wide"
-        style={{ color: '#90b899' }}
-      >
-        {name}
-      </h3>
-      <p
-        className="text-sm leading-relaxed m-0 grow"
-        style={{ color: '#90b899', opacity: 0.7 }}
-      >
-        {description}
-      </p>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1">
-          {tags.map(tag => (
-            <span
-              key={tag}
-              className="text-[0.7rem] px-2.5 py-0.5 rounded-full tracking-wide"
-              style={{
-                background: 'rgba(144,184,153,0.1)',
-                border: '1px solid rgba(144,184,153,0.2)',
-                color: '#90b899',
-              }}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-        <span
-          className="text-[0.8rem] whitespace-nowrap tracking-wide"
-          style={{ color: '#90b899', opacity: 0.5 }}
-        >
-          View →
-        </span>
-      </div>
-    </div>
+      {splitLetters(text)}
+    </h2>
   );
 }
 
-export default function Showcase() {
+function SplitParagraph({ text, animRef }: { text: string; animRef: React.RefObject<HTMLParagraphElement | null> }) {
+  return (
+    <p
+      ref={animRef}
+      className="text-sm leading-relaxed m-0 mb-6 max-w-[52ch]"
+      style={{ color: 'rgba(255,255,255,0.5)' }}
+    >
+      {text}
+    </p>
+  );
+}
+
+function wrapParagraphLines(el: HTMLParagraphElement) {
+  const text = el.textContent ?? '';
+  el.innerHTML = '';
+
+  const words = text.split(' ');
+  const wordSpans: HTMLSpanElement[] = words.map(w => {
+    const s = document.createElement('span');
+    s.textContent = w + ' ';
+    s.style.display = 'inline';
+    el.appendChild(s);
+    return s;
+  });
+
+  const lines: HTMLSpanElement[][] = [];
+  let currentLine: HTMLSpanElement[] = [];
+  let lastTop = -1;
+
+  wordSpans.forEach(s => {
+    const top = s.getBoundingClientRect().top;
+    if (lastTop === -1) lastTop = top;
+    if (Math.abs(top - lastTop) > 4) {
+      lines.push(currentLine);
+      currentLine = [];
+      lastTop = top;
+    }
+    currentLine.push(s);
+  });
+  if (currentLine.length) lines.push(currentLine);
+
+  el.innerHTML = '';
+  const lineWrappers: HTMLSpanElement[] = lines.map(lineWords => {
+    const outer = document.createElement('span');
+    outer.style.display = 'block';
+    outer.style.overflow = 'hidden';
+
+    const inner = document.createElement('span');
+    inner.style.display = 'block';
+    inner.style.willChange = 'transform';
+    inner.textContent = lineWords.map(s => s.textContent ?? '').join('').trimEnd();
+
+    outer.appendChild(inner);
+    el.appendChild(outer);
+    return inner;
+  });
+
+  return lineWrappers;
+}
+
+const Showcase = forwardRef<ShowcaseHandle, { entered?: boolean }>(function Showcase(_props, ref) {
+  const [active, setActive] = useState(0);
+  const [displayed, setDisplayed] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const paraRef = useRef<HTMLParagraphElement>(null);
+  const metaRef = useRef<HTMLDivElement>(null);
+  const cooldown = useRef(false);
+  const hasEntered = useRef(false);
+  const lineWrappersRef = useRef<HTMLSpanElement[]>([]);
+
+  const hideAll = useCallback(() => {
+    const card = cardRef.current;
+    const title = titleRef.current;
+    const para = paraRef.current;
+    const meta = metaRef.current;
+    if (!card || !title || !para || !meta) return;
+    const letters = title.querySelectorAll<HTMLSpanElement>('.letter-inner');
+    lineWrappersRef.current = wrapParagraphLines(para);
+    gsap.set(card, { x: '110%' });
+    gsap.set(letters, { y: '110%' });
+    gsap.set(lineWrappersRef.current, { y: '100%' });
+    gsap.set(meta, { opacity: 0 });
+  }, []);
+
+  const runEnter = useCallback(() => {
+    const card = cardRef.current;
+    const title = titleRef.current;
+    const para = paraRef.current;
+    const meta = metaRef.current;
+    if (!card || !title || !para || !meta) return;
+
+    const letters = title.querySelectorAll<HTMLSpanElement>('.letter-inner');
+
+    if (
+      para.childElementCount === 0 ||
+      (para.children[0] as HTMLElement)?.style.display !== 'block'
+    ) {
+      lineWrappersRef.current = wrapParagraphLines(para);
+    }
+    const lines = lineWrappersRef.current;
+
+    gsap.set(card, { x: '110%' });
+    gsap.set(letters, { y: '110%' });
+    gsap.set(lines, { y: '100%' });
+    gsap.set(meta, { opacity: 0 });
+
+    const tl = gsap.timeline();
+    tl.to(card, { x: '0%', duration: ENTER_DUR, ease: EASE })
+      .to(letters, { y: '0%', duration: ENTER_DUR * 0.85, ease: EASE, stagger: 0.022 }, '-=0.7')
+      .to(lines, { y: '0%', duration: ENTER_DUR * 0.8, ease: EASE, stagger: 0.07 }, '-=0.55')
+      .to(meta, { opacity: 1, duration: 0.6, ease: EASE }, '-=0.4');
+  }, []);
+
+  const runFirstEnter = useCallback(() => {
+    if (hasEntered.current) return;
+    hasEntered.current = true;
+    lineWrappersRef.current = [];
+    setTimeout(() => runEnter(), 80);
+  }, [runEnter]);
+
+  const goTo = useCallback((next: number): boolean => {
+    if (next < 0 || next >= PROJECTS.length) return false;
+    if (cooldown.current || next === active) return true;
+    cooldown.current = true;
+
+    const card = cardRef.current;
+    const title = titleRef.current;
+    const para = paraRef.current;
+    const meta = metaRef.current;
+    if (!card || !title || !para || !meta) return false;
+
+    const letters = title.querySelectorAll<HTMLSpanElement>('.letter-inner');
+    const lines = lineWrappersRef.current;
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setActive(next);
+        setDisplayed(next);
+        setTimeout(() => {
+          cooldown.current = false;
+          runEnter();
+        }, 30);
+      },
+    });
+
+    tl.to(card, { x: '-110%', duration: EXIT_DUR, ease: EASE }, 0)
+      .to(letters, { y: '-110%', duration: EXIT_DUR * 0.75, ease: EASE, stagger: 0.015 }, 0)
+      .to(lines, { y: '-100%', opacity: 0, duration: EXIT_DUR * 0.7, ease: EASE, stagger: 0.05 }, 0.05)
+      .to(meta, { opacity: 0, duration: EXIT_DUR * 0.5, ease: EASE }, 0);
+
+    return true;
+  }, [active, runEnter]);
+
+  useImperativeHandle(ref, () => ({
+    goTo,
+    getActive: () => active,
+    getTotal: () => PROJECTS.length,
+    runFirstEnter,
+  }), [active, goTo, runFirstEnter]);
+
+  useEffect(() => {
+    hideAll();
+  }, [hideAll]);
+
+  const project = PROJECTS[displayed];
+
   return (
     <div
-      className="w-full h-full flex items-center justify-center px-12 py-20 box-border"
-      style={{ background: '#1e3328' }}
+      className="relative w-full h-full flex flex-col"
+      style={{ background: 'transparent' }}
     >
-      <div className="w-full max-w-2xl">
-        <h2
-          className="text-2xl font-bold mb-8 tracking-tight"
-          style={{ color: '#90b899' }}
+      <div className="flex-1 flex flex-col md:flex-row items-stretch px-8 md:px-14 pt-24 pb-10 gap-8 md:gap-14 box-border min-h-0">
+
+        <div
+          className="flex-shrink-0 flex items-center justify-center md:justify-start"
+          style={{ overflow: 'hidden' }}
         >
-          Selected Work
-        </h2>
-        <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
-          {PROJECTS.map(p => (
-            <ProjectCard key={p.name} {...p} />
+          <div
+            ref={cardRef}
+            className="relative"
+            style={{
+              width: 'clamp(180px, 28vw, 300px)',
+              aspectRatio: '2 / 3',
+              border: '1px solid rgba(255,255,255,0.10)',
+              background: 'rgba(255,255,255,0.03)',
+              flexShrink: 0,
+              willChange: 'transform',
+            }}
+          >
+            <div className="absolute inset-0 flex items-end justify-start p-5">
+              <span
+                className="relative text-[0.6rem] tracking-[0.2em] uppercase"
+                style={{ color: 'rgba(255,255,255,0.2)' }}
+              >
+                {project.year}
+              </span>
+            </div>
+            <div
+              style={{
+                position: 'absolute',
+                bottom: 0, left: 0, right: 0,
+                height: '40%',
+                background: 'linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="flex-1 flex flex-col justify-center min-w-0">
+
+          <div className="flex items-center gap-4 mb-6">
+            <span
+              className="text-[0.6rem] tracking-[0.25em] uppercase font-mono"
+              style={{ color: 'rgba(255,255,255,0.25)' }}
+            >
+              {project.index} / {String(PROJECTS.length).padStart(2, '0')}
+            </span>
+            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
+          </div>
+
+          <SplitTitle text={project.name} animRef={titleRef} />
+          <SplitParagraph text={project.description} animRef={paraRef} />
+
+          <div ref={metaRef} style={{ opacity: 0 }}>
+            <div className="flex flex-wrap gap-2 mb-8">
+              {project.tags.map(tag => (
+                <span
+                  key={tag}
+                  className="text-[0.65rem] px-3 py-1 tracking-widest uppercase"
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    color: 'rgba(255,255,255,0.35)',
+                  }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <a
+              href={project.link}
+              className="inline-flex items-center gap-2 text-xs tracking-widest uppercase no-underline"
+              style={{
+                color: 'rgba(255,255,255,0.6)',
+                borderBottom: '1px solid rgba(255,255,255,0.2)',
+                paddingBottom: '2px',
+                transition: 'color 350ms cubic-bezier(0.45,0,0.55,1), border-color 350ms cubic-bezier(0.45,0,0.55,1)',
+              }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLElement).style.color = '#ffffff';
+                (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.6)';
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.6)';
+                (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.2)';
+              }}
+            >
+              View project
+              <span style={{ fontSize: '0.8em' }}>→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="flex-shrink-0 flex items-center justify-between px-8 md:px-14 pb-8"
+        style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '1rem' }}
+      >
+        <div className="flex gap-2 items-center">
+          {PROJECTS.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => goTo(i)}
+              className="cursor-pointer border-none p-0 bg-transparent"
+              aria-label={`Project ${i + 1}`}
+            >
+              <div
+                style={{
+                  width: i === active ? '24px' : '6px',
+                  height: '2px',
+                  background: i === active ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.2)',
+                  transition: 'all 500ms cubic-bezier(0.45,0,0.55,1)',
+                }}
+              />
+            </button>
           ))}
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={() => active > 0 && goTo(active - 1)}
+            className="cursor-pointer border-none bg-transparent p-0 flex items-center justify-center"
+            style={{
+              width: '36px', height: '36px',
+              border: '1px solid rgba(255,255,255,0.12)',
+              color: active > 0 ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.15)',
+              transition: 'color 350ms cubic-bezier(0.45,0,0.55,1)',
+            }}
+            disabled={active === 0}
+          >
+            ←
+          </button>
+          <button
+            onClick={() => active < PROJECTS.length - 1 && goTo(active + 1)}
+            className="cursor-pointer border-none bg-transparent p-0 flex items-center justify-center"
+            style={{
+              width: '36px', height: '36px',
+              border: '1px solid rgba(255,255,255,0.12)',
+              color: active < PROJECTS.length - 1 ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.15)',
+              transition: 'color 350ms cubic-bezier(0.45,0,0.55,1)',
+            }}
+            disabled={active === PROJECTS.length - 1}
+          >
+            →
+          </button>
         </div>
       </div>
     </div>
   );
-}
+});
+
+export default Showcase;
