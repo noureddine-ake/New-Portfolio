@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState, useMemo, useId } from 'react';
+import { gsap } from 'gsap';
 
 interface CurvedLoopProps {
   marqueeText: string;
@@ -168,45 +169,257 @@ function CurvedLoop({
   );
 }
 
+function splitLetters(text: string, cls = 'letter-inner'): React.ReactElement[] {
+  return text.split('').map((char, i) => (
+    <span
+      key={i}
+      style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom', lineHeight: 'inherit' }}
+    >
+      <span
+        className={cls}
+        style={{ display: 'inline-block', willChange: 'transform' }}
+      >
+        {char === ' ' ? '\u00A0' : char}
+      </span>
+    </span>
+  ));
+}
+
+function wrapParagraphLines(el: HTMLParagraphElement) {
+  const text = el.textContent ?? '';
+  el.innerHTML = '';
+  const words = text.split(' ');
+  const wordSpans: HTMLSpanElement[] = words.map(w => {
+    const s = document.createElement('span');
+    s.textContent = w + ' ';
+    s.style.display = 'inline';
+    el.appendChild(s);
+    return s;
+  });
+  const lines: HTMLSpanElement[][] = [];
+  let currentLine: HTMLSpanElement[] = [];
+  let lastTop = -1;
+  wordSpans.forEach(s => {
+    const top = s.getBoundingClientRect().top;
+    if (lastTop === -1) { lastTop = top; }
+    if (Math.abs(top - lastTop) > 4) { lines.push(currentLine); currentLine = []; lastTop = top; }
+    currentLine.push(s);
+  });
+  if (currentLine.length) lines.push(currentLine);
+  el.innerHTML = '';
+  const lineWrappers: HTMLSpanElement[] = lines.map(lineWords => {
+    const outer = document.createElement('span');
+    outer.style.display = 'block';
+    outer.style.overflow = 'hidden';
+    const inner = document.createElement('span');
+    inner.style.display = 'block';
+    inner.style.willChange = 'transform';
+    inner.textContent = lineWords.map(s => s.textContent ?? '').join('').trimEnd();
+    outer.appendChild(inner);
+    el.appendChild(outer);
+    return inner;
+  });
+  return lineWrappers;
+}
+
 const STACK = ['TypeScript', 'React', 'Next.js', 'Node.js', 'Python', 'PostgreSQL', 'Docker', 'AWS'];
 const MARQUEE_TEXT = STACK.join('  ·  ') + '  ·  ';
 
-export default function WhoIAm() {
-  return (
-    <div className="w-full h-full flex flex-col justify-center px-12 py-20 box-border">
-      <div className="w-full max-w-xl mb-8">
-        <h1
-          className="text-4xl font-bold leading-tight tracking-tight mb-1"
-          style={{ color: '#a8c5a0' }}
-        >
-          Noureddine Akebli
-        </h1>
-        <p
-          className="text-base mb-8 tracking-widest"
-          style={{ color: '#a8c5a0', opacity: 0.55 }}
-        >
-          Full-Stack Engineer
-        </p>
+export default function WhoIAm({ entered = false }: { entered?: boolean }) {
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const photoClipRef = useRef<HTMLDivElement>(null);
+  const metaRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const bioRef = useRef<HTMLParagraphElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
 
-        <p
-          className="text-base leading-relaxed max-w-[60ch]"
-          style={{ color: '#a8c5a0', opacity: 0.8 }}
+  useEffect(() => {
+    if (!entered) return;
+
+    const ghost = ghostRef.current;
+    const photo = photoRef.current;
+    const photoClip = photoClipRef.current;
+    const meta = metaRef.current;
+    const name = nameRef.current;
+    const bio = bioRef.current;
+    const marquee = marqueeRef.current;
+    if (!ghost || !photo || !photoClip || !meta || !name || !bio || !marquee) return;
+
+    const ghostLetters = ghost.querySelectorAll<HTMLSpanElement>('.ghost-letter');
+    const nameLetters = name.querySelectorAll<HTMLSpanElement>('.letter-inner');
+    const lines = wrapParagraphLines(bio);
+
+    gsap.set(ghostLetters, { y: '110%' });
+    gsap.set(photoClip, { y: '100%' });
+    gsap.set(meta, { opacity: 0 });
+    gsap.set(nameLetters, { y: '110%' });
+    gsap.set(lines, { y: '100%' });
+    gsap.set(marquee, { opacity: 0 });
+
+    const tl = gsap.timeline();
+    tl.to(ghostLetters, { y: '0%', duration: 1.1, ease: 'power2.inOut', stagger: 0.018 }, 0)
+      .to(photoClip, { y: '0%', duration: 1.2, ease: 'power2.inOut' }, 0.15)
+      .to(meta, { opacity: 1, duration: 0.7, ease: 'power2.inOut' }, 0.55)
+      .to(nameLetters, { y: '0%', duration: 1.0, ease: 'power2.inOut', stagger: 0.025 }, 0.6)
+      .to(lines, { y: '0%', duration: 0.9, ease: 'power2.inOut', stagger: 0.08 }, 1.0)
+      .to(marquee, { opacity: 1, duration: 0.8, ease: 'power2.inOut' }, 1.2);
+  }, [entered]);
+
+  return (
+    <div
+      className="relative w-full h-full flex flex-col overflow-hidden"
+      style={{ background: '#000000' }}
+    >
+      <div className="relative flex flex-col flex-1 px-8 md:px-14 pt-24 pb-10 box-border">
+
+        <div
+          ref={ghostRef}
+          className="relative w-full mb-2 leading-none select-none"
+          aria-hidden="true"
         >
-          I build thoughtful digital products — from clean, performant frontends to
-          reliable, well-structured backends. I care about the details: the feel of
-          an interaction, the clarity of an API, the maintainability of a codebase.
-          Currently open to new opportunities and interesting problems.
-        </p>
+          <div
+            className="block w-full font-black uppercase tracking-tighter text-center"
+            style={{
+              fontSize: 'clamp(3.5rem, 14vw, 11rem)',
+              color: 'rgba(255,255,255,0.06)',
+              letterSpacing: '-0.03em',
+              lineHeight: 0.88,
+            }}
+          >
+            {splitLetters('NOUREDDINE', 'ghost-letter')}
+          </div>
+          <div
+            className="block w-full font-black uppercase tracking-tighter text-center"
+            style={{
+              fontSize: 'clamp(3.5rem, 14vw, 11rem)',
+              color: 'rgba(255,255,255,0.06)',
+              letterSpacing: '-0.03em',
+              lineHeight: 0.88,
+            }}
+          >
+            {splitLetters('AKEBLI', 'ghost-letter')}
+          </div>
+        </div>
+
+        <div
+          ref={photoRef}
+          className="absolute inset-x-0 flex justify-center pointer-events-none"
+          style={{ top: '4rem', bottom: '14rem', zIndex: 10, overflow: 'hidden' }}
+        >
+          <div
+            ref={photoClipRef}
+            className="relative h-full"
+            style={{ aspectRatio: '2 / 3', maxHeight: '100%', willChange: 'transform' }}
+          >
+            <div
+              className="w-full h-full"
+              style={{
+                background: 'linear-gradient(to top, #000 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.1) 70%, transparent 100%)',
+                position: 'absolute',
+                inset: 0,
+                zIndex: 2,
+              }}
+            />
+            <div
+              className="w-full h-full flex items-end justify-center"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                overflow: 'hidden',
+              }}
+            >
+              <img
+                src="/me1.webp"
+                alt="Noureddine Akebli"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center top',
+                  filter: 'grayscale(1)',
+                  display: 'block',
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="relative mt-auto" style={{ zIndex: 20 }}>
+          <div
+            ref={metaRef}
+            className="flex items-center gap-4 mb-5"
+            style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '1.25rem' }}
+          >
+            <span
+              className="text-[0.65rem] tracking-[0.2em] uppercase font-medium"
+              style={{ color: 'rgba(255,255,255,0.35)' }}
+            >
+              Full-Stack Engineer
+            </span>
+            <span style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>
+            <span
+              className="text-[0.65rem] tracking-[0.2em] uppercase font-medium"
+              style={{ color: 'rgba(255,255,255,0.35)' }}
+            >
+              Available 2026
+            </span>
+            <span style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>
+            <span
+              className="text-[0.65rem] tracking-[0.2em] uppercase font-medium"
+              style={{ color: 'rgba(255,255,255,0.35)' }}
+            >
+              Algeria / Remote
+            </span>
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-8 md:gap-16 items-start md:items-end">
+            <h1
+              ref={nameRef}
+              className="font-black uppercase m-0"
+              style={{
+                fontSize: 'clamp(2rem, 6vw, 4.5rem)',
+                letterSpacing: '-0.03em',
+                lineHeight: 0.9,
+                color: '#ffffff',
+              }}
+            >
+              {splitLetters('Noureddine')}
+              <br />
+              {splitLetters('Akebli')}
+            </h1>
+
+            <p
+              ref={bioRef}
+              className="text-sm leading-relaxed max-w-[46ch] m-0"
+              style={{ color: 'rgba(255,255,255,0.5)' }}
+            >
+              I build thoughtful digital products — from clean, performant frontends to
+              reliable, well-structured backends. I care about the details: the feel of
+              an interaction, the clarity of an API, the maintainability of a codebase.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <CurvedLoop
-        marqueeText={MARQUEE_TEXT}
-        speed={1.2}
-        curveAmount={180}
-        direction="left"
-        color="#2d5a3d"
-        fontSize="4rem"
-      />
+      <div
+        ref={marqueeRef}
+        className="w-full shrink-0"
+        style={{
+          borderTop: '1px solid rgba(255,255,255,0.07)',
+          paddingTop: '0.5rem',
+          paddingBottom: '0.5rem',
+        }}
+      >
+        <CurvedLoop
+          marqueeText={MARQUEE_TEXT}
+          speed={1.2}
+          curveAmount={60}
+          direction="left"
+          color="rgba(255,255,255,0.18)"
+          fontSize="2.2rem"
+        />
+      </div>
     </div>
   );
 }
