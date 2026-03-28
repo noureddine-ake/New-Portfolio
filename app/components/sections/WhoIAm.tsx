@@ -268,11 +268,10 @@ export default function WhoIAm({ entered = false }: { entered?: boolean }) {
 
   return (
     <div
-      className="relative w-full h-full flex flex-col overflow-hidden"
+      className="relative w-full h-full flex flex-col overflow-hidden p-4"
       style={{ background: '#000000' }}
     >
-      <div className="relative flex flex-col flex-1 px-8 md:px-14 pt-24 pb-10 box-border">
-
+      <div className="h-full relative flex flex-col flex-1 px-8 md:px-14 pt-24 pb-10 box-border">
         <div
           ref={ghostRef}
           className="relative w-full mb-2 leading-none select-none"
@@ -281,7 +280,7 @@ export default function WhoIAm({ entered = false }: { entered?: boolean }) {
           <div
             className="block w-full font-black uppercase tracking-tighter text-center"
             style={{
-              fontSize: 'clamp(3.5rem, 14vw, 11rem)',
+              fontSize: 'clamp(3.3rem, 10vw, 10rem)',
               color: 'rgba(255,255,255,0.06)',
               letterSpacing: '-0.03em',
               lineHeight: 0.88,
@@ -330,7 +329,7 @@ export default function WhoIAm({ entered = false }: { entered?: boolean }) {
               }}
             >
               <img
-                src="/me1.webp"
+                src="/whoAmI/me1.png"
                 alt="Noureddine Akebli"
                 style={{
                   width: '100%',
@@ -408,7 +407,7 @@ export default function WhoIAm({ entered = false }: { entered?: boolean }) {
         style={{
           borderTop: '1px solid rgba(255,255,255,0.07)',
           paddingTop: '0.5rem',
-          paddingBottom: '0.5rem',
+          paddingBottom: '1rem',
         }}
       >
         <CurvedLoop
@@ -418,6 +417,7 @@ export default function WhoIAm({ entered = false }: { entered?: boolean }) {
           direction="left"
           color="rgba(255,255,255,0.18)"
           fontSize="2.2rem"
+          className='flex-1 pb-25'
         />
       </div>
     </div>

@@ -18,6 +18,8 @@ const PROJECTS = [
     description: 'A real-time collaboration tool built for distributed teams who need speed and clarity. Designed around low-latency sync and an intentionally minimal interface.',
     tags: ['Next.js', 'WebSockets', 'PostgreSQL'],
     link: '#',
+    imageSrc: '/projects-pics/yappg.png',
+    bgColor: '#ffffff',
   },
   {
     index: '02',
@@ -26,6 +28,8 @@ const PROJECTS = [
     description: 'An open-source CLI that automates deployment pipelines across cloud providers. Handles multi-environment configs and rollback strategies out of the box.',
     tags: ['Node.js', 'Docker', 'AWS'],
     link: '#',
+    imageSrc: '/projects-pics/webserv.png',
+    bgColor: '#ffffff',
   },
   {
     index: '03',
@@ -34,6 +38,8 @@ const PROJECTS = [
     description: 'A data visualization dashboard for monitoring system health at a glance. Built with real-time ingestion and composable chart primitives.',
     tags: ['React', 'PostgreSQL', 'WebSockets'],
     link: '#',
+    imageSrc: '/projects-pics/Matcha.png',
+    bgColor: '#ffffff',
   },
   {
     index: '04',
@@ -42,6 +48,18 @@ const PROJECTS = [
     description: 'A lightweight CMS tailored for technical writers who prefer markdown. Supports live preview, custom block types, and a minimal editing surface.',
     tags: ['TypeScript', 'AWS', 'Next.js'],
     link: '#',
+    imageSrc: '/projects-pics/minishell.png',
+    bgColor: '#ffffff',
+  },
+  {
+    index: '05',
+    name: 'Inception',
+    year: '2023',
+    description: 'A lightweight CMS tailored for technical writers who prefer markdown. Supports live preview, custom block types, and a minimal editing surface.',
+    tags: ['TypeScript', 'AWS', 'Next.js'],
+    link: '#',
+    imageSrc: '/projects-pics/Inception.png',
+    bgColor: '#ffffff',
   },
 ];
 
@@ -256,21 +274,40 @@ const Showcase = forwardRef<ShowcaseHandle, { entered?: boolean }>(function Show
       <div className="flex-1 flex flex-col md:flex-row items-stretch px-8 md:px-14 pt-24 pb-10 gap-8 md:gap-14 box-border min-h-0">
 
         <div
-          className="flex-shrink-0 flex items-center justify-center md:justify-start"
+          className="shrink-0 flex items-center justify-center md:justify-start"
           style={{ overflow: 'hidden' }}
         >
           <div
             ref={cardRef}
             className="relative"
             style={{
-              width: 'clamp(180px, 28vw, 300px)',
+              width: 'clamp(220px, 35vw, 400px)',
               aspectRatio: '2 / 3',
-              border: '1px solid rgba(255,255,255,0.10)',
-              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.40) 50%, rgba(255,255,255,0.12) 100%)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.25)',
               flexShrink: 0,
               willChange: 'transform',
+              overflow: 'hidden',
+              padding: '16px',
+              boxSizing: 'border-box',
             }}
           >
+            {project.imageSrc && (
+              <img
+                src={project.imageSrc}
+                alt={project.name}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  borderRadius: '4px',
+                  filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.4))',
+                }}
+              />
+            )}
             <div className="absolute inset-0 flex items-end justify-start p-5">
               <span
                 className="relative text-[0.6rem] tracking-[0.2em] uppercase"

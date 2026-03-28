@@ -219,8 +219,8 @@ function AboutPopup({ onClose, onSlideChange }: { onClose: () => void; onSlideCh
         }}
         onClick={e => e.stopPropagation()}
       >
-        <GradualBlur position="top" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} />
-        <GradualBlur position="bottom" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} />
+        {/* <GradualBlur position="top" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} />
+        <GradualBlur position="bottom" height="6rem" strength={2.5} divCount={7} curve="ease-out" zIndex={30} /> */}
 
         <button
           onClick={handleClose}
