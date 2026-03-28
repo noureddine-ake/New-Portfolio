@@ -13,40 +13,40 @@ export interface ShowcaseHandle {
 const PROJECTS = [
   {
     index: '01',
-    name: 'Project Alpha',
+    name: 'YAPPG',
     year: '2024',
-    description: 'A real-time collaboration tool built for distributed teams who need speed and clarity. Designed around low-latency sync and an intentionally minimal interface.',
-    tags: ['Next.js', 'WebSockets', 'PostgreSQL'],
+    description: 'Web application for a ping pong game with profiles management, friends, tournament, notifications, achievements, and more.',
+    tags: ['Next.js', 'Django', 'WebSocket'],
     link: '#',
     imageSrc: '/projects-pics/yappg.png',
     bgColor: '#ffffff',
   },
   {
     index: '02',
-    name: 'Project Beta',
+    name: 'Web Server',
     year: '2024',
-    description: 'An open-source CLI that automates deployment pipelines across cloud providers. Handles multi-environment configs and rollback strategies out of the box.',
-    tags: ['Node.js', 'Docker', 'AWS'],
+    description: 'An HTTP Server created from scratch with JSON config-file like nginx, featuring parsed config files, handled requests/responses (including chunked), and CGI support.',
+    tags: ['C++', 'Makefile', 'OOP'],
     link: '#',
     imageSrc: '/projects-pics/webserv.png',
     bgColor: '#ffffff',
   },
   {
     index: '03',
-    name: 'Project Gamma',
-    year: '2023',
-    description: 'A data visualization dashboard for monitoring system health at a glance. Built with real-time ingestion and composable chart primitives.',
-    tags: ['React', 'PostgreSQL', 'WebSockets'],
+    name: 'Matcha',
+    year: '2024',
+    description: 'Dating web app with user profiles, matching algorithm, real-time chat (WebSockets), notifications, and geolocation-based suggestions.',
+    tags: ['Next.js', 'Express.js', 'PostgreSQL', 'WebSocket'],
     link: '#',
     imageSrc: '/projects-pics/Matcha.png',
     bgColor: '#ffffff',
   },
   {
     index: '04',
-    name: 'Project Delta',
+    name: 'MiniShell',
     year: '2023',
-    description: 'A lightweight CMS tailored for technical writers who prefer markdown. Supports live preview, custom block types, and a minimal editing surface.',
-    tags: ['TypeScript', 'AWS', 'Next.js'],
+    description: 'A mini Unix shell supporting command parsing, pipelines, redirections, and signal handling.',
+    tags: ['C', 'Unix', 'Shell'],
     link: '#',
     imageSrc: '/projects-pics/minishell.png',
     bgColor: '#ffffff',
@@ -55,8 +55,8 @@ const PROJECTS = [
     index: '05',
     name: 'Inception',
     year: '2023',
-    description: 'A lightweight CMS tailored for technical writers who prefer markdown. Supports live preview, custom block types, and a minimal editing surface.',
-    tags: ['TypeScript', 'AWS', 'Next.js'],
+    description: 'A containerized multi-service infrastructure designed with Docker and Docker Compose, applying modern deployment and isolation principles.',
+    tags: ['Docker', 'Docker Compose', 'Bash'],
     link: '#',
     imageSrc: '/projects-pics/Inception.png',
     bgColor: '#ffffff',
@@ -191,19 +191,17 @@ const Showcase = forwardRef<ShowcaseHandle, { entered?: boolean }>(function Show
     const meta = metaRef.current;
     if (!card || !title || !para || !meta) return;
 
+    lineWrappersRef.current = wrapParagraphLines(para);
     const letters = title.querySelectorAll<HTMLSpanElement>('.letter-inner');
-
-    if (
-      para.childElementCount === 0 ||
-      (para.children[0] as HTMLElement)?.style.display !== 'block'
-    ) {
-      lineWrappersRef.current = wrapParagraphLines(para);
-    }
     const lines = lineWrappersRef.current;
 
+    lines.forEach(line => {
+      line.style.opacity = '1';
+    });
+
     gsap.set(card, { x: '110%' });
-    gsap.set(letters, { y: '110%' });
-    gsap.set(lines, { y: '100%' });
+    gsap.set(letters, { y: '110%', opacity: 1 });
+    gsap.set(lines, { y: '100%', opacity: 1 });
     gsap.set(meta, { opacity: 0 });
 
     const tl = gsap.timeline();
@@ -217,41 +215,66 @@ const Showcase = forwardRef<ShowcaseHandle, { entered?: boolean }>(function Show
     if (hasEntered.current) return;
     hasEntered.current = true;
     lineWrappersRef.current = [];
-    setTimeout(() => runEnter(), 80);
+    setTimeout(() => {
+      if (titleRef.current && paraRef.current) {
+        lineWrappersRef.current = wrapParagraphLines(paraRef.current);
+        lineWrappersRef.current.forEach(line => {
+          line.style.opacity = '1';
+        });
+      }
+      runEnter();
+    }, 100);
   }, [runEnter]);
+
+  const exitProject = useCallback(() => {
+    return new Promise<void>((resolve) => {
+      const card = cardRef.current;
+      const title = titleRef.current;
+      const para = paraRef.current;
+      const meta = metaRef.current;
+      if (!card || !title || !para || !meta) {
+        resolve();
+        return;
+      }
+
+      const letters = title.querySelectorAll<HTMLSpanElement>('.letter-inner');
+      const lines = lineWrappersRef.current;
+
+      gsap.set(letters, { opacity: 0 });
+      gsap.set(lines, { opacity: 0 });
+      gsap.set(meta, { opacity: 0 });
+
+      const tl = gsap.timeline({
+        onComplete: () => resolve(),
+      });
+
+      tl.to(card, { x: '-110%', duration: EXIT_DUR, ease: EASE }, 0)
+        .to(letters, { y: '-110%', duration: EXIT_DUR * 0.75, ease: EASE, stagger: 0.015 }, 0)
+        .to(lines, { y: '-100%', opacity: 0, duration: EXIT_DUR * 0.7, ease: EASE, stagger: 0.05 }, 0)
+        .to(meta, { opacity: 0, duration: EXIT_DUR * 0.5, ease: EASE }, 0);
+    });
+  }, []);
 
   const goTo = useCallback((next: number): boolean => {
     if (next < 0 || next >= PROJECTS.length) return false;
     if (cooldown.current || next === active) return true;
     cooldown.current = true;
 
-    const card = cardRef.current;
-    const title = titleRef.current;
-    const para = paraRef.current;
-    const meta = metaRef.current;
-    if (!card || !title || !para || !meta) return false;
-
-    const letters = title.querySelectorAll<HTMLSpanElement>('.letter-inner');
-    const lines = lineWrappersRef.current;
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setActive(next);
-        setDisplayed(next);
-        setTimeout(() => {
-          cooldown.current = false;
-          runEnter();
-        }, 30);
-      },
+    exitProject().then(() => {
+      lineWrappersRef.current = [];
+      setActive(next);
+      setDisplayed(next);
+      requestAnimationFrame(() => {
+        if (paraRef.current) {
+          lineWrappersRef.current = wrapParagraphLines(paraRef.current);
+        }
+        cooldown.current = false;
+        runEnter();
+      });
     });
 
-    tl.to(card, { x: '-110%', duration: EXIT_DUR, ease: EASE }, 0)
-      .to(letters, { y: '-110%', duration: EXIT_DUR * 0.75, ease: EASE, stagger: 0.015 }, 0)
-      .to(lines, { y: '-100%', opacity: 0, duration: EXIT_DUR * 0.7, ease: EASE, stagger: 0.05 }, 0.05)
-      .to(meta, { opacity: 0, duration: EXIT_DUR * 0.5, ease: EASE }, 0);
-
     return true;
-  }, [active, runEnter]);
+  }, [active, runEnter, exitProject]);
 
   useImperativeHandle(ref, () => ({
     goTo,
